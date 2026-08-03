@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainLens | Access Portal</title>
+    
+    <link rel="stylesheet" href="style1.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Background Grid & Glow Effect -->
+    <div class="grid-bg"></div>
+    <div class="gradient-circle circle1"></div>
+    <div class="gradient-circle circle2"></div>
+
+    <!-- Main Auth Container -->
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            
+            <!-- Card Header -->
+            <div class="card-header">
+                <div class="window-dots">
+                    <span class="red"></span>
+                    <span class="yellow"></span>
+                    <span class="green"></span>
+                </div>
+                <h2>Chain<span>Lens</span></h2>
+            </div>
+
+            <!-- LOGIN VIEW (Default) -->
+            <div id="loginView" class="auth-view active">
+                <div class="view-header">
+                    <h3>Welcome Back</h3>
+                    <p>Enter your credentials to access your account</p>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="input-group">
+                        <label for="loginEmail"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="name@domain.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="loginPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox"> Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span>Login to Portal</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <!-- direct transaction link removed: login submit now redirects automatically -->
+                </form>
+
+                <div class="toggle-prompt">
+                    <p>Don't have an account? <a href="#" id="goToSignup">Create Account</a></p>
+                </div>
+            </div>
+
+            <!-- SIGN UP VIEW (Hidden by default) -->
+            <div id="signupView" class="auth-view">
+                <div class="view-header">
+                    <h3>Create Account</h3>
+                    <p>Start monitoring and analyzing network data</p>
+                </div>
+
+                <form id="signupForm" class="auth-form">
+                    <div class="input-group">
+                        <label for="signupName"><i class="fa-regular fa-user"></i> Full Name</label>
+                        <input type="text" id="signupName" placeholder="Satoshi Nakamoto" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="signupEmail"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                        <input type="email" id="signupEmail" placeholder="name@domain.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="signupPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="signupPassword" placeholder="Minimum 8 characters" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span>Create Account</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="toggle-prompt">
+                    <p>Already have an account? <a href="#" id="goToLogin">Sign In</a></p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="auth-footer">
+                <p>Protected by cryptographic security guarantees[cite: 1].</p>
+            </div>
+
+        </div>
+    </div>
+
+            <!-- Signup Success Modal -->
+            <div id="successModal" style="display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:rgba(2,6,23,0.65); z-index:9999;">
+                <div style="background:#0b1220; color:#fff; padding:20px 26px; border-radius:12px; box-shadow:0 10px 30px rgba(2,6,23,0.6); text-align:center; min-width:300px;">
+                    <h4 style="margin:0 0 8px; font-size:1.1rem;">Account Created</h4>
+                    <p style="margin:0 0 12px; color:#94a3b8;">Your account was created successfully. Redirecting to sign in…</p>
+                </div>
+            </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

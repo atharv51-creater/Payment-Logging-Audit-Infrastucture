@@ -1,0 +1,52 @@
+{
+  "admins": [
+    {
+      "id": 1,
+      "admin_name": "ChainLens Admin",
+      "email": "admin@gmail.com",
+      "password_hash": "pbkdf2$20000$b75d5a7e87a0a4829da417aa67243416$fdb7c7ee4bbed9eda1aa5f4031b503344a144e8c5afb8fe0d0cb7139f283fa141664e6f8ecaf28f981ead02b7e5550f1f821e1ce7e33fa0ca35e47a3c76a5605",
+      "role": "admin",
+      "created_at": "2026-08-03T06:17:40.325Z"
+    },
+    {
+      "id": 2,
+      "admin_name": "System Admin",
+      "email": "admin@chainlens.com",
+      "password_hash": "pbkdf2$20000$bc17528803c175372a5232950418bbc2$00647ecb9dfa3fb173ec84ea824c6779fe1220bb870412816af020ce3c3eeb59c6d7e1e8d683993981cac76002c31804d2ed783791c2868e3ab4175ee93335e1",
+      "role": "admin",
+      "created_at": "2026-08-03T06:17:40.326Z"
+    }
+  ],
+  "users": [
+    {
+      "id": 1785737969344,
+      "full_name": "Demo User",
+      "email": "demo@chainlens.com",
+      "password_hash": "pbkdf2$20000$583796b53e81d09b6c9033875bd2f133$614bca66567e942b8af74d364f4c5858ca0fe4546d654a2fe7556496bda79df941cbaeab9e6f91919ca9712a4c251c46680a39f0892155e94f6c8a8222e9913f",
+      "role": "user",
+      "created_at": "2026-08-03T06:19:29.363Z",
+      "last_login": "2026-08-03T06:19:29.365Z",
+      "status": "ONLINE"
+    }
+  ],
+  "userLoginActivity": [
+    {
+      "id": 1785737969365,
+      "user_name": "Demo User",
+      "email": "demo@chainlens.com",
+      "status": "SUCCESS",
+      "login_time": "2026-08-03T06:19:29.365Z",
+      "ip_address": "127.0.0.1"
+    }
+  ],
+  "adminLoginHistory": [
+    {
+      "id": 1,
+      "admin_name": "ChainLens Admin",
+      "admin_email": "admin@gmail.com",
+      "login_time": "2026-08-03T06:17:40.326Z",
+      "ip_address": "127.0.0.1",
+      "status": "SUCCESS"
+    }
+  ]
+}

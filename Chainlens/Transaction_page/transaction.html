@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainLens AI – My Transactions</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="transaction.css" />
+</head>
+<body>
+  <!-- ========== TOP NAVBAR ========== -->
+  <header class="top-navbar">
+    <div class="nav-left">
+      <!-- Hamburger (3 lines) -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+
+      <div class="brand">
+      </div>
+    </div>
+
+    <!-- Search + Filter + Sort -->
+    <div class="search-bar-wrapper">
+      <div class="search-input-group">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by merchant, amount..."
+          autocomplete="off"
+        />
+        
+        <button class="clear-search" id="clearSearch" title="Clear">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="filter-sort-group">
+        <div class="dropdown" id="filterDropdown">
+          <button class="dropdown-btn" id="filterBtn">
+            <span class="material-symbols-outlined">filter_list</span>
+            <span>Filter</span>
+            <span class="material-symbols-outlined chevron">expand_more</span>
+          </button>
+          <div class="dropdown-menu" id="filterMenu">
+            <label class="dropdown-item">
+              <input type="checkbox" value="success" checked /> Success
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" value="pending" checked /> Pending
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" value="blocked" checked /> Blocked
+            </label>
+            <div class="dropdown-divider"></div>
+            <label class="dropdown-item">
+              <input type="checkbox" value="low" checked /> Low Risk
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" value="medium" checked /> Medium Risk
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" value="high" checked /> High Risk
+            </label>
+          </div>
+        </div>
+
+        <div class="dropdown" id="sortDropdown">
+          <button class="dropdown-btn" id="sortBtn">
+            <span class="material-symbols-outlined">sort</span>
+            <span id="sortLabel">Newest first</span>
+            <span class="material-symbols-outlined chevron">expand_more</span>
+          </button>
+          <div class="dropdown-menu" id="sortMenu">
+            <button class="dropdown-item sort-option" data-sort="newest">Newest first</button>
+            <button class="dropdown-item sort-option" data-sort="oldest">Oldest first</button>
+            <button class="dropdown-item sort-option" data-sort="amount-high">Amount: High → Low</button>
+            <button class="dropdown-item sort-option" data-sort="amount-low">Amount: Low → High</button>
+            <button class="dropdown-item sort-option" data-sort="risk-high">Risk: High → Low</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div"></div>
+  </header>
+
+  <!-- ========== HAMBURGER MENU (slides from left) ========== -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <nav class="side-menu" id="sideMenu">
+    <div class="side-menu-user">
+      <div class="brand">
+        <div class="user-avatar large">US</div>
+      <div>
+        <div class="user-name">USER</div>
+        <div class="user-email">user@example.com</div>
+      </div>
+      </div>
+      <button class="menu-close" id="menuClose" aria-label="Close menu">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <ul class="side-menu-list">
+      <li>
+        <a href="#" class="side-menu-item" data-page="wallet">
+          <span class="material-symbols-outlined">account_balance_wallet</span>
+          <span>Wallet</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="side-menu-item" data-page="profile">
+          <span class="material-symbols-outlined">person</span>
+          <span>User Profile</span>
+        </a>
+      </li>
+      <li>
+        <a href="#" class="side-menu-item" data-page="settings">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="side-menu-footer">
+      <button class="side-menu-item logout" id="logoutBtn">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Log out</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="main-content" id="mainContent">
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Total Transactions</span>
+          <div class="kpi-icon primary">
+            <span class="material-symbols-outlined">swap_horiz</span>
+          </div>
+        </div>
+        <h2 class="kpi-value" id="kpiTotal">128</h2>
+        <div class="kpi-footer positive">
+          <span class="material-symbols-outlined">trending_up</span>
+          <span>+8 this week</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Success Rate</span>
+          <div class="kpi-icon success">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+        </div>
+        <h2 class="kpi-value" id="kpiSuccess">98.4%</h2>
+        <div class="kpi-footer positive">
+          <span class="material-symbols-outlined">check</span>
+          <span>Stable</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Avg Risk Level</span>
+          <div class="kpi-icon warning">
+            <span class="material-symbols-outlined">gpp_maybe</span>
+          </div>
+        </div>
+        <h2 class="kpi-value" id="kpiRisk">12<span class="unit">/100</span></h2>
+        <div class="kpi-footer low-risk">
+          <span>Low Risk Profile</span>
+        </div>
+      </div>
+
+      <div class="kpi-card highlight">
+        <div class="kpi-header">
+          <span class="kpi-label">Your Total Volume</span>
+          <div class="kpi-icon primary">
+            <span class="material-symbols-outlined">payments</span>
+          </div>
+        </div>
+        <h2 class="kpi-value" id="kpiAmount">$48,320.75</h2>
+        <div class="kpi-footer positive">
+          <span class="material-symbols-outlined">arrow_upward</span>
+          <span>+$2,140 this month</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transaction List -->
+    <section class="transactions-section">
+      <div class="section-header">
+        <h3>Recent Transactions</h3>
+        <div class="section-actions">
+          <button class="btn-secondary" id="exportBtn">
+            <span class="material-symbols-outlined">download</span>
+            Export
+          </button>
+          <button class="btn-icon" id="refreshBtn" title="Refresh">
+            <span class="material-symbols-outlined">refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="results-info">
+        Showing <span id="visibleCount">0</span> of <span id="totalCount">0</span> transactions
+      </div>
+
+      <div class="table-wrapper">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Transaction</th>
+              <th>Merchant / Description</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Risk</th>
+              <th>Date & Time</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <span class="material-symbols-outlined">search_off</span>
+        <p>No transactions match your filters</p>
+        <button class="btn-primary" id="resetFilters">Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
