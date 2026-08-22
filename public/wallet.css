@@ -1,0 +1,37 @@
+/* ==========================================================================
+   AuditPay - Wallet Monitoring Stylesheet (wallet.css)
+   ========================================================================== */
+
+@import url('dashboard.css');
+
+.wallet-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.token-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 992px) {
+  .wallet-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}

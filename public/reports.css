@@ -1,0 +1,160 @@
+/* ==========================================================================
+   AuditPay - Reports & Certificates Stylesheet (reports.css)
+   ========================================================================== */
+
+@import url('dashboard.css');
+
+/* Same rule as login.css's .wallet-choice-btn.connected -- duplicated here
+   rather than importing login.css, since reports.html only needs this one
+   state and every other page keeps its own CSS import chain self-contained
+   (reports.css -> dashboard.css -> home.css). */
+.wallet-choice-btn.connected {
+  background-color: var(--accent-muted);
+  color: var(--accent-light);
+  border-color: var(--accent-light);
+}
+
+.report-tabs {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.report-tabs .tab-btn {
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.report-tabs .tab-btn.active {
+  color: var(--accent-light);
+  border-bottom-color: var(--accent-primary);
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* Certificate library row -- link chips (View / PDF / CSV / Verify) */
+.cert-link-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cert-link-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-light);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cert-link-chip:hover {
+  border-color: var(--accent-light);
+}
+
+/* Receipt / result panels rendered by reports.js (lookup, ledger export, cert generation) */
+.result-panel {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  font-size: 0.85rem;
+}
+
+.result-panel.result-error {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-bg, rgba(239, 68, 68, 0.08));
+}
+
+.result-panel.result-info {
+  border-color: var(--accent-light);
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.result-row:last-child {
+  border-bottom: none;
+}
+
+.result-row .result-label {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.result-row .result-value {
+  font-family: monospace;
+  font-size: 0.8rem;
+  text-align: right;
+  word-break: break-all;
+}
+
+/* Date-range presets on the Generate Certificate tab -- ported 1:1 from the
+   archived React ReportsPage.jsx's applyPreset()/rp-preset buttons. */
+.rp-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.rp-preset {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rp-preset:hover {
+  border-color: var(--accent-light);
+  color: var(--text-primary);
+}
+
+.rp-preset-active {
+  border-color: var(--accent-primary);
+  color: var(--accent-light);
+  background: var(--accent-muted);
+}
+
+/* Share button -- reuses .cert-link-chip's look so it sits flush with the
+   View/PDF/CSV/Verify chips it's ported alongside (ShareButton in the
+   archived ReportsPage.jsx). Plain <button>, not <a>, since it has no href. */
+button.cert-link-chip {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.cert-link-chip.rp-share-copied {
+  color: var(--success, #22c55e);
+  border-color: var(--success, #22c55e);
+}

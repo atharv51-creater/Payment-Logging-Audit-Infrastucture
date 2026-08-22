@@ -1,0 +1,171 @@
+<!-- filename: fraud.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Fraud & Threat Intelligence Radar</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="fraud.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Populated from the real session (service_name) -- see session.js + fraud.js -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item active">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <i data-lucide="user"></i>
+          <span>User Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Fraud Radar</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu"></i>
+        </button>
+      </header>
+
+      <main class="content-body">
+        
+        <!-- 3 Metrics Blocks -- populated from GET /dashboard/fraud (fraud.js).
+             Every row here already IS a rejected attempt (see rejected_attempts
+             in src/db.js), so there's no real "risk score" gradient to show --
+             these are real counts/breakdowns of what was actually caught,
+             not a fabricated severity metric. -->
+        <div class="stats-grid" style="margin-bottom: 24px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="stat-card">
+            <span class="stat-label">Rejected Attempts</span>
+            <span class="stat-value" style="color: var(--danger);" id="fraudStatRejected">—</span>
+            <span style="font-size: 0.75rem; color: var(--danger);">Caught before being logged</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Replay / Access Blocked</span>
+            <span class="stat-value" style="color: var(--warning);" id="fraudStatAccess">—</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Never reached on-chain verification</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Distinct Endpoints</span>
+            <span class="stat-value" style="color: var(--success);" id="fraudStatEndpoints">—</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Routes targeted by rejected attempts</span>
+          </div>
+        </div>
+
+        <!-- Live Alerts Logs Section -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <h3 style="display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 0;">
+              <i data-lucide="shield-alert" style="width: 20px; height: 20px; color: var(--accent-light);"></i>
+              <span>Live Alerts Logs</span>
+            </h3>
+
+            <!-- Real category filter, derived from the actual rejection `reason` text
+                 (see src/routes/log.js): whether the claim was blocked BEFORE it ever
+                 reached on-chain verification (duplicate/replay, attribution mismatch,
+                 not registered/approved) vs. was checked on-chain and failed there. -->
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button id="filterAllBtn" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.8rem;">
+                All
+              </button>
+              <button id="filterAccessBtn" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--warning);"></span>
+                Access / Replay
+              </button>
+              <button id="filterVerificationBtn" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--danger);"></span>
+                On-Chain Failed
+              </button>
+              <div style="position: relative; display: flex; align-items: center;">
+                <i data-lucide="search" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none;"></i>
+                <input type="text" id="fraudSearchInput" class="form-input" placeholder="Search endpoint, reason..." style="padding-left: 36px; height: 34px; font-size: 0.85rem; width: 200px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table" id="alertsLogTable">
+              <thead>
+                <tr>
+                  <th>Tx / Attempt ID</th>
+                  <th>Endpoint</th>
+                  <th>Reason</th>
+                  <th>Category</th>
+                  <th>Date &amp; Time</th>
+                </tr>
+              </thead>
+              <!-- Populated from GET /dashboard/fraud (fraud.js) -->
+              <tbody id="alertsLogTbody">
+                <tr><td colspan="5" style="text-align:center; color: var(--text-secondary); padding: 24px;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="fraud.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!-- filename: profile.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Profile - AuditPay Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Populated from the real session (service_name) -- see session.js + profile.js.
+           There is no email/username on this backend, only the
+           wallet-authenticated service_name -- same identity model as
+           dashboard.js/wallet.js/transaction.js/fraud.js. -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item active">
+          <i data-lucide="user"></i>
+          <span>Service Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Service Profile</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu"></i>
+        </button>
+      </header>
+
+      <main class="content-body">
+
+        <!-- Profile Banner Header -- real service identity, not an editable
+             name/email form. This backend has no user accounts: a company
+             IS its service_name, cryptographically bound to one Algorand
+             address (see src/services.js). There is nothing here for a
+             company to "edit" -- the wallet address is what proves the
+             identity, so changing it is a re-registration/reassignment
+             action (GET /services/challenge, or an admin-assisted
+             POST /admin/services/:name/reassign), not a form field. -->
+        <div class="card" style="margin-bottom: 24px; padding: 32px; background: linear-gradient(135deg, var(--accent-muted), var(--bg-card)); border: 1px solid var(--border-color);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
+
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <div class="avatar" id="heroAvatar" style="width: 72px; height: 72px; font-size: 1.75rem; border: 2px solid var(--accent-light);">
+                SV
+              </div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
+                  <h1 style="font-size: 1.6rem; font-weight: 700;" id="heroServiceName">Service</h1>
+                  <span class="badge" id="heroStatusBadge" style="display: none;"></span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 8px;">Signed in via wallet</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.8rem;">
+                  <span style="background: var(--bg-surface); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                    Registered: <strong style="color: var(--accent-light);" id="heroRegisteredAt">—</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <a href="setting.html" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px;">
+                <i data-lucide="settings" style="width: 16px;"></i> Account Settings
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Status / error banner for the identity fetch -->
+        <div id="profileAlert" style="display: none; padding: 12px 16px; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 500; margin-bottom: 24px;"></div>
+
+        <!-- Two Column Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+
+          <!-- Column 1: Service Identity (GET /services/:name, public lookup) -->
+          <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+              <h3 style="font-size: 1.2rem; font-weight: 600;">Service Identity</h3>
+              <i data-lucide="badge-check" style="color: var(--accent-light); width: 20px;"></i>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div>
+                <span class="form-label" style="display: block; margin-bottom: 4px;">Service Name</span>
+                <div id="identityServiceName" style="font-weight: 600; font-size: 1rem;">—</div>
+              </div>
+
+              <div>
+                <span class="form-label" style="display: block; margin-bottom: 4px;">Registered Wallet Address</span>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <code id="identityWalletAddress" style="font-family: monospace; font-size: 0.85rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; word-break: break-all;">—</code>
+                  <button type="button" id="copyWalletBtn" class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.75rem;">
+                    <i data-lucide="copy" style="width: 13px; height: 13px;"></i> Copy
+                  </button>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 6px;">
+                  This is the only address whose signature can log payments or generate certificates under this service name (see <code>src/services.js</code>).
+                </p>
+              </div>
+
+              <div>
+                <span class="form-label" style="display: block; margin-bottom: 4px;">Approval Status</span>
+                <div id="identityStatusRow">—</div>
+              </div>
+
+              <a id="publicLookupLink" href="#" target="_blank" rel="noreferrer" style="font-size: 0.8rem; color: var(--accent-light); text-decoration: none; display: none;">
+                View public attribution record →
+              </a>
+            </div>
+          </div>
+
+          <!-- Column 2: Authentication & Session (real, not fake password UI) -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+
+            <div class="card">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <h3 style="font-size: 1.2rem; font-weight: 600;">Authentication</h3>
+                <i data-lucide="shield-check" style="color: var(--success, #4ade80); width: 20px;"></i>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface); border-radius: 8px; border: 1px solid var(--border-color);">
+                  <div>
+                    <strong style="font-size: 0.9rem; display: block;">Sign-in method</strong>
+                    <span style="font-size: 0.775rem; color: var(--text-secondary);">Wallet signature (ARC-14) — no password exists on this system</span>
+                  </div>
+                  <span class="badge badge-info">Pera / Defly / Lute</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface); border-radius: 8px; border: 1px solid var(--border-color);">
+                  <div>
+                    <strong style="font-size: 0.9rem; display: block;">Session</strong>
+                    <span style="font-size: 0.775rem; color: var(--text-secondary);" id="sessionStatusText">Signed in this browser tab</span>
+                  </div>
+                  <button type="button" id="signOutBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

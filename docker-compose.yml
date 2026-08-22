@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: auditpay-app:latest
+    container_name: auditpay-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Bound to 127.0.0.1 only -- the app is never reachable directly from
+    # the internet. nginx (installed on the host, see DEPLOYMENT.md) is the
+    # only thing that talks to it, over localhost, and terminates TLS.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - auditpay-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  # Named volume instead of a host bind-mount for the SQLite file -- avoids
+  # host/container UID mismatch permission errors (the container runs as the
+  # non-root "node" user). Docker owns and persists this on the VPS's disk
+  # regardless of image rebuilds. Back it up with:
+  #   docker run --rm -v auditpay_auditpay-data:/data -v "$PWD":/backup \
+  #     debian:stable-slim tar czf /backup/auditpay-data-backup.tar.gz -C /data .
+  auditpay-data:

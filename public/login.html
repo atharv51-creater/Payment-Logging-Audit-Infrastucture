@@ -1,0 +1,118 @@
+<!-- filename: login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Sign In</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="login.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="top-right-theme">
+    <button class="theme-toggle-btn" id="themeToggleBtn" style="padding: 8px 12px;">
+      <span>☀️</span>
+    </button>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-icon" style="width: 48px; height: 48px; font-size: 1.2rem;">CL</div>
+        <div>
+          <h2 style="font-size: 1.5rem;">AuditPay Portal</h2>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px;">Institutional Blockchain Intelligence System</p>
+        </div>
+      </div>
+
+      <!-- Role Selector (Only User and Admin) -->
+      <div class="role-selector">
+        <button class="role-btn active" data-role="User" id="roleUserBtn">User Login</button>
+        <button class="role-btn" data-role="Admin" id="roleAdminBtn">Admin Login</button>
+      </div>
+
+      <!-- Alert Message Container -->
+      <div id="loginAlert" style="display: none; padding: 10px 14px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 500;"></div>
+
+      <!-- User Login: wallet-signature auth (ARC-14) -- no password exists
+           server-side, see src/auth.js. Connecting a wallet proves control
+           of the address; nothing here is ever broadcast to the chain. -->
+      <form id="userLoginForm">
+        <div class="form-group">
+          <label class="form-label" for="serviceNameInput">Service Name</label>
+          <input type="text" id="serviceNameInput" class="form-input" placeholder="The name you registered with" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Network</label>
+          <div class="segmented-toggle" id="networkToggle">
+            <button type="button" class="segmented-toggle-btn active" data-network="testnet">Testnet</button>
+            <button type="button" class="segmented-toggle-btn" data-network="mainnet">Mainnet</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Wallet</label>
+          <div class="wallet-btn-row" id="walletButtonRow">
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="pera">Pera</button>
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="defly">Defly</button>
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="lute">Lute</button>
+          </div>
+          <div class="wallet-connected-chip" id="connectedWalletChip" style="display:none;">
+            <span class="wallet-connected-dot"></span>
+            <span class="wallet-connected-text" id="connectedWalletText"></span>
+            <button type="button" class="wallet-switch-btn" id="switchWalletBtn">Switch</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="userLoginSubmitBtn" style="width: 100%; padding: 12px; color: #ffffff;" disabled>
+          <i data-lucide="log-in"></i> Connect Wallet First
+        </button>
+
+        <div style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+          Don't have an account? <a href="register.html" style="color: var(--accent-light); font-weight: 600; text-decoration: none;">Register</a>
+        </div>
+      </form>
+
+      <!-- Admin Login: a single shared ADMIN_API_KEY sent as the
+           x-admin-key header on every /admin/* call (see
+           src/routes/admin.js requireAdmin) -- not a session/token flow,
+           so there's no signature step here, just the key itself. -->
+      <form id="adminLoginForm" style="display: none;">
+        <div class="form-group">
+          <label class="form-label" for="adminKeyInput">Admin API Key</label>
+          <div class="password-input-wrap">
+            <input type="password" id="adminKeyInput" class="form-input" placeholder="Enter the admin API key" required>
+            <button type="button" class="toggle-password-btn" id="toggleAdminKeyBtn">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; color: #ffffff;">
+          <i data-lucide="shield-check"></i> Sign In as Admin
+        </button>
+      </form>
+
+      <div style="text-align: center; font-size: 0.8rem; color: var(--text-secondary);">
+        <a href="home.html" style="color: var(--text-muted); text-decoration: none;">← Back to Home Page</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

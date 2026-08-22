@@ -1,0 +1,349 @@
+<!-- filename: admin.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Administration</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Gated by requireAdminKey (session.js) -- there's no admin
+           username on this backend, just the shared ADMIN_API_KEY, so the
+           subtitle shows the last 4 chars of the key actually in use
+           (helpful if more than one admin key is ever in play) instead of
+           a fabricated name. -->
+      <div class="user-profile-card" style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(167, 139, 250, 0.25);">
+        <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #a855f7);">AD</div>
+        <div class="user-info">
+          <span class="user-name" id="adminUserName" style="font-size: 1.1rem; font-weight: 700;">Admin</span>
+          <span class="user-role" id="adminUserSubtitle">Signed in via admin key</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#overview" class="nav-item active">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Admin Overview</span>
+        </a>
+        <a href="#clientsSection" class="nav-item">
+          <i data-lucide="users"></i>
+          <span>Registered Services</span>
+        </a>
+        <a href="#graphsSection" class="nav-item">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#policySection" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Metadata Allowlist</span>
+        </a>
+        <a href="#logsSection" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Admin Action Log</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" id="adminSignOutBtn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out Admin</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <!-- Header -->
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="logo-icon" style="width: 34px; height: 34px; font-size: 0.85rem; background: linear-gradient(135deg, #6366f1, #a855f7);">CL</div>
+          <div>
+            <span style="font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; display: block;">AuditPay Admin Console</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="theme-toggle-btn" id="themeToggleBtn">
+            <span>🌙 Dark Mode</span>
+          </button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-body">
+
+        <!-- Welcome & Quick Actions -->
+        <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;" id="overview">
+          <div>
+            <h1 style="font-size: 1.75rem; margin-bottom: 6px;">Service Registry &amp; Platform Administration</h1>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Review registered services (GET /admin/services), approve/block/revoke access, and reassign a name only with the claimant's own signature.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="openReassignModalBtn">
+              <i data-lucide="repeat"></i> Reassign Service
+            </button>
+            <button class="btn btn-secondary" id="refreshAdminDataBtn">
+              <i data-lucide="refresh-cw"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Stat Cards Grid -- every value here comes from
+             GET /admin/services and GET /audit/report (admin key), not
+             fabricated business metrics. -->
+        <div class="stats-grid" style="margin-bottom: 28px;">
+          <div class="stat-card" style="border-left: 4px solid var(--accent-light);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Registered Services</span>
+              <i data-lucide="users" style="color: var(--accent-light); width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statTotalServices">—</span>
+          </div>
+
+          <div class="stat-card" style="border-left: 4px solid var(--warning);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Pending Approval</span>
+              <i data-lucide="clock" style="color: var(--warning); width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statPendingServices">—</span>
+          </div>
+
+          <div class="stat-card" style="border-left: 4px solid #10b981;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Approved</span>
+              <i data-lucide="check-circle" style="color: #10b981; width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statApprovedServices">—</span>
+          </div>
+
+          <div class="stat-card" style="border-left: 4px solid var(--danger);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Blocked</span>
+              <i data-lucide="shield-off" style="color: var(--danger); width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statBlockedServices">—</span>
+          </div>
+
+          <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Transactions Logged (platform)</span>
+              <i data-lucide="activity" style="color: #3b82f6; width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statPlatformTxCount">—</span>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">Across every service, via GET /audit/report</div>
+          </div>
+
+          <div class="stat-card" style="border-left: 4px solid #a855f7;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <span class="stat-label">Total Volume Logged</span>
+              <i data-lucide="database" style="color: #a855f7; width: 20px;"></i>
+            </div>
+            <span class="stat-value" id="statPlatformVolume" style="font-size: 1.15rem;">—</span>
+          </div>
+        </div>
+
+        <!-- ANALYTICS: real snapshots, not fabricated trend lines. There's
+             no time-series/CSAT/risk-score endpoint on this backend, so
+             (matching dashboard.js's approach) this is two honest
+             snapshots: current service status breakdown, and total logged
+             volume by asset platform-wide. -->
+        <div id="graphsSection" style="margin-bottom: 28px;">
+          <h2 style="font-size: 1.3rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="line-chart" style="color: var(--accent-light);"></i> Platform Snapshot
+          </h2>
+
+          <div class="admin-grid-equal">
+            <div class="card">
+              <div style="margin-bottom: 16px;">
+                <h3 style="font-size: 1.05rem; margin-bottom: 2px;">Service Status Breakdown</h3>
+                <p style="color: var(--text-secondary); font-size: 0.8rem;">Current status of every registered service_name (GET /admin/services)</p>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="serviceStatusChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="margin-bottom: 16px;">
+                <h3 style="font-size: 1.05rem; margin-bottom: 2px;">Total Logged Volume by Asset</h3>
+                <p style="color: var(--text-secondary); font-size: 0.8rem;">Platform-wide, from GET /audit/report</p>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="platformVolumeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGISTERED SERVICES / CLIENT ROSTER -->
+        <div id="clientsSection" class="card" style="margin-bottom: 28px;">
+          <div class="table-toolbar">
+            <div>
+              <h2 style="font-size: 1.25rem; margin-bottom: 4px;">Registered Services</h2>
+              <p style="color: var(--text-secondary); font-size: 0.85rem;">Every service_name -&gt; wallet-address binding on file, and its approval state.</p>
+            </div>
+            <button class="btn btn-primary" id="openReassignModalBtn2">
+              <i data-lucide="repeat"></i> Reassign Service
+            </button>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="search-filter-box" style="margin-bottom: 20px;">
+            <div class="search-input-wrap">
+              <i data-lucide="search"></i>
+              <input type="text" id="clientSearchInput" class="form-input" placeholder="Search by service name or address...">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <select id="clientStatusFilter" class="form-input" style="width: 160px;">
+                <option value="ALL">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="blocked">Blocked</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table" id="clientTable">
+              <thead>
+                <tr>
+                  <th>Service Name</th>
+                  <th>Payout Address</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th>Approved At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clientTableBody">
+                <tr><td colspan="6" style="text-align:center; color: var(--text-secondary); padding: 24px;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- METADATA ALLOWLIST -- the one real, live policy knob this
+             backend exposes: which metadata keys /audit/lookup and
+             /audit/report show through the public (non-full) receipt
+             shape (see src/metadata-filter.js). Everything else logged
+             under a transaction's metadata stays stripped. -->
+        <div id="policySection" class="card" style="margin-bottom: 28px;">
+          <h2 style="font-size: 1.2rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="sliders" style="color: var(--accent-light);"></i> Metadata Allowlist
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+            Metadata keys allowed through on public receipts (GET /audit/lookup) and non-admin reports. Anything not listed here is stripped before it leaves the server.
+          </p>
+
+          <div id="metadataAllowlistList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+            <span style="color: var(--text-secondary); font-size: 0.85rem;">Loading…</span>
+          </div>
+
+          <form id="addAllowlistKeyForm" style="display: flex; gap: 10px; max-width: 420px;">
+            <input type="text" id="newAllowlistKeyInput" class="form-input" placeholder="e.g. orderId" required>
+            <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+              <i data-lucide="plus"></i> Add Key
+            </button>
+          </form>
+        </div>
+
+        <!-- ADMIN ACTION LOG -- real audit trail (GET /admin/actions),
+             not a fabricated live feed. Every revoke/reassign/approve/block
+             any admin has ever performed, exactly as src/db.js records it. -->
+        <div id="logsSection" class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+              <i data-lucide="shield-alert" style="color: var(--warning);"></i> Admin Action Log
+            </h2>
+            <span class="badge badge-info">Last 200 actions</span>
+          </div>
+
+          <div class="log-stream" id="adminActionsStream">
+            <div class="log-item">Loading…</div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- REASSIGN SERVICE MODAL -- the only "rebind an identity" tool this
+       backend allows, and deliberately NOT admin-key-alone: it still
+       requires a signature proving the new pay_to_address's own private
+       key signed the exact registrationChallenge() string (see
+       src/services.js). The admin key only bypasses the "already taken"
+       lock; it can never assert an attribution nobody actually proved. -->
+  <div class="modal-overlay" id="reassignModal">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem;">Reassign a Service</h3>
+        <button class="close-modal-btn" id="closeReassignModalBtn">&times;</button>
+      </div>
+
+      <p style="color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 18px;">
+        The claimed new owner has to sign the exact challenge string with their own wallet -- the admin key alone is never enough. Get the challenge below, have them sign it, then paste the signature back in.
+      </p>
+
+      <form id="reassignForm">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Service Name</label>
+          <input type="text" id="reassignServiceName" class="form-input" placeholder="e.g. acme-pay" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">New Payout Address (Algorand)</label>
+          <input type="text" id="reassignNewAddress" class="form-input" placeholder="the new owner's wallet address" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <button type="button" class="btn btn-secondary" id="getChallengeBtn" style="font-size: 0.85rem;">
+            <i data-lucide="key"></i> Get Challenge to Sign
+          </button>
+          <div id="challengeDisplay" style="display:none; margin-top: 10px; padding: 10px 12px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; font-family: monospace; font-size: 0.78rem; word-break: break-all;"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Signature (base64, from the new owner's wallet)</label>
+          <textarea id="reassignSignature" class="form-input" rows="3" placeholder="paste the base64 signature here" required style="font-family: monospace; font-size: 0.8rem;"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label class="form-label">Reason (optional)</label>
+          <input type="text" id="reassignReason" class="form-input" placeholder="e.g. verified real owner via support ticket #1234">
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="cancelReassignBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reassign Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

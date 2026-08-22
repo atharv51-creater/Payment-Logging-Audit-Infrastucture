@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
+<title>Verify audit certificate</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f2f3f5;
+    --border: #e3e5e9;
+    --text: #16181d;
+    --text-secondary: #55596a;
+    --text-muted: #8b8f9c;
+    --accent: #0f6e5c;
+    --accent-bg: #e6f4f1;
+    --success-bg: #e9f7ee;
+    --success-text: #1a7d43;
+    --warning-bg: #fdf3e3;
+    --warning-text: #96620c;
+    --danger-bg: #fdeceb;
+    --danger-text: #b3261e;
+    --radius: 10px;
+    --mono: "SF Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    padding: 40px 20px;
+  }
+  #app { max-width: 720px; margin: 0 auto; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 4px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 14px; }
+  .subline { color: var(--text-secondary); font-size: 13px; margin: 6px 0 18px; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .kv { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+  .kv:first-of-type { border-top: none; }
+  .kv span { color: var(--text-secondary); }
+  .kv strong, .kv a { font-weight: 500; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--success-bg); color: var(--success-text); }
+  .badge-bad { background: var(--danger-bg); color: var(--danger-text); }
+  .badge-unknown { background: var(--surface-2); color: var(--text-secondary); }
+  .badge-pending { background: var(--warning-bg); color: var(--warning-text); }
+
+  .status-card { text-align: left; }
+  .status-body { margin-top: 12px; }
+  .check-list { list-style: none; margin: 0; padding: 0; }
+  .check-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13.5px; color: var(--text-secondary); border-top: 1px solid var(--border); }
+  .check-list li:first-child { border-top: none; }
+
+  table.ledger { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.ledger th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  table.ledger td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.ledger tr:last-child td { border-bottom: none; }
+
+  .note { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px; }
+  .error { color: var(--danger-text); font-size: 14px; }
+  .loading { color: var(--text-muted); font-size: 14px; }
+
+  .cta-button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .cta-button:disabled { opacity: 0.6; cursor: default; }
+
+  .progress-bar { background: var(--surface-2); border-radius: 999px; height: 8px; margin-top: 14px; overflow: hidden; }
+  .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.15s ease; }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/verify.js"></script>
+</body>
+</html>

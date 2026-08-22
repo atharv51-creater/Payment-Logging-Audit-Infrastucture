@@ -1,0 +1,223 @@
+<!-- filename: dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Executive Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- User Profile Card -->
+      <!-- Populated from the real session (service_name from POST
+           /auth/login, see session.js + dashboard.js) instead of a
+           hardcoded placeholder -- there is no email/username on this
+           backend, only the wallet-authenticated service_name. -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item active">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <i data-lucide="user"></i>
+          <span>User Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Dashboard</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu"></i>
+        </button>
+      </header>
+
+      <main class="content-body">
+        
+        <!-- Header Controls (Top Right Controls) -->
+        <div class="dashboard-header" style="display: flex; align-items: center; justify-content: flex-end; width: 100%; gap: 12px; flex-wrap: wrap;">
+          
+          <!-- Search Tab -->
+          <div style="position: relative; display: flex; align-items: center;">
+            <i data-lucide="search" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none;"></i>
+            <input type="text" id="dashboardSearchTab" class="form-input" placeholder="Search Tx hash, address, token..." style="padding-left: 36px; height: 38px; font-size: 0.85rem; width: 240px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+          </div>
+
+          <!-- Filter Button (Newest / Oldest) -->
+          <div style="position: relative; display: flex; align-items: center;">
+            <i data-lucide="filter" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none; z-index: 1;"></i>
+            <select id="filterSelect" class="form-input" style="padding-left: 36px; padding-right: 28px; height: 38px; font-size: 0.85rem; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; appearance: none; -webkit-appearance: none;">
+              <option value="newest" selected>Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+            <i data-lucide="chevron-down" style="position: absolute; right: 10px; width: 14px; height: 14px; color: var(--text-secondary); pointer-events: none;"></i>
+          </div>
+
+        </div>
+
+        <!-- Non-highlighted Divider Line -->
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0 24px 0; opacity: 0.5;">
+
+        <!-- Metrics Row -- populated from GET /dashboard/overview (dashboard.js) -->
+        <div class="stats-grid" style="margin-bottom: 24px;">
+          <div class="stat-card">
+            <span class="stat-label">Calls Logged</span>
+            <span class="stat-value" id="statCallsLogged">—</span>
+            <span style="font-size: 0.75rem; color: var(--success);">Verified payment_logs rows</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Certificates</span>
+            <span class="stat-value" id="statCertificates">—</span>
+            <span style="font-size: 0.75rem; color: var(--accent-light);">Audit certificates generated</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Rejected Attempts</span>
+            <span class="stat-value" id="statRejected" style="color: var(--danger);">—</span>
+            <span style="font-size: 0.75rem; color: var(--danger);">Failed verification, see Fraud &amp; Alerts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Volume (by asset)</span>
+            <span class="stat-value" id="statTotalVolume" style="font-size: 1.3rem;">—</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Sum of amount across logged payments</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <h3 style="font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="trending-up" style="width: 20px; height: 20px; color: var(--accent-light, #8b5cf6);"></i>
+                <span>Volume by Asset</span>
+              </h3>
+
+              <!-- Real data from GET /dashboard/volume-timeseries (dashboard.js),
+                   bucketed by hour/day/week/month depending on the selected
+                   range -- never mock data. -->
+              <div id="volumeRangeTabs" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <button type="button" class="btn btn-secondary btn-sm volume-range-btn" data-range="1d" style="padding: 5px 12px; font-size: 0.78rem;">1D</button>
+                <button type="button" class="btn btn-secondary btn-sm volume-range-btn" data-range="1w" style="padding: 5px 12px; font-size: 0.78rem;">1W</button>
+                <button type="button" class="btn btn-primary btn-sm volume-range-btn" data-range="1m" style="padding: 5px 12px; font-size: 0.78rem;">1M</button>
+                <button type="button" class="btn btn-secondary btn-sm volume-range-btn" data-range="6m" style="padding: 5px 12px; font-size: 0.78rem;">6M</button>
+                <button type="button" class="btn btn-secondary btn-sm volume-range-btn" data-range="1y" style="padding: 5px 12px; font-size: 0.78rem;">1Y</button>
+                <button type="button" class="btn btn-secondary btn-sm volume-range-btn" data-range="custom" style="padding: 5px 12px; font-size: 0.78rem;">Custom</button>
+              </div>
+            </div>
+
+            <!-- Hidden unless "Custom" is selected -->
+            <div id="volumeCustomRangeRow" style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px;">
+              <label style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
+                From
+                <input type="date" id="volumeCustomStart" class="form-input" style="padding: 6px 10px; font-size: 0.8rem; height: 34px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+              </label>
+              <label style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
+                To
+                <input type="date" id="volumeCustomEnd" class="form-input" style="padding: 6px 10px; font-size: 0.8rem; height: 34px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+              </label>
+              <button type="button" id="volumeCustomApplyBtn" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Apply</button>
+            </div>
+
+            <div class="chart-container" style="height: 320px;">
+              <canvas id="volumeChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="card">
+          <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 16px;">
+            <a href="transaction.html" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">Show All <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i></a>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Transaction_ID</th>
+                  <th>Endpoint</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <!-- Populated from GET /dashboard/overview .recentTransactions
+                   (payment_logs rows -- these are ALWAYS "verified", since
+                   an unverified claim is never stored there at all; see
+                   dashboard.js) -->
+              <tbody id="dashboardTxTbody">
+                <tr><td colspan="5" style="text-align:center; color: var(--text-secondary); padding: 24px;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

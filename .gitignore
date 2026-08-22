@@ -1,0 +1,39 @@
+# --- Dependencies -----------------------------------------------------------
+node_modules/
+client/node_modules/
+
+# --- Environment / secrets ---------------------------------------------------
+# Real .env files never get committed. env.example (the template) is kept.
+.env
+.env.*
+!env.example
+
+# --- Runtime data -------------------------------------------------------------
+# SQLite lives at /app/data at runtime (see Dockerfile, src/db.js) and is a
+# Docker-managed named volume in production -- never part of the repo.
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# --- Logs ----------------------------------------------------------------------
+*.log
+npm-debug.log*
+logs/
+
+# --- Build tool caches -----------------------------------------------------
+.vite/
+client/.vite/
+
+# NOTE: public/js/ is intentionally NOT ignored. It's the pre-built client
+# bundle that Docker ships as-is (see Dockerfile + client/vite.config.js
+# comments) -- deleting it from git would break deploys.
+
+# --- OS / editor cruft -----------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

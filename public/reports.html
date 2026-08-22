@@ -1,0 +1,301 @@
+<!-- filename: reports.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Reports & Certificates</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="reports.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Populated from the real session (service_name) -- see session.js + reports.js -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item active">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <i data-lucide="user"></i>
+          <span>Service Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Reports & Certificates</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button type="button" id="headerGenerateReportBtn" class="btn btn-primary">
+            <i data-lucide="file-plus-2" style="width: 15px; height: 15px;"></i> Generate Report
+          </button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-body">
+
+        <div style="margin-bottom: 20px;">
+          <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 780px;">
+            Every certificate here is a hash-anchored, independently-verifiable attestation over a
+            range of your logged payments (see <code>src/routes/certificates.js</code>) -- not a
+            generated PDF with nothing behind it. Anyone can re-check one at
+            <code>/verify.html</code> without trusting this dashboard.
+          </p>
+        </div>
+
+        <!-- Stat row -- from GET /dashboard/overview, same source dashboard.html uses -->
+        <div class="stats-grid" style="margin-bottom: 24px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="stat-card">
+            <span class="stat-label">Certificates Generated</span>
+            <span class="stat-value" id="repStatCertificates">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Logged Transactions</span>
+            <span class="stat-value" id="repStatTransactions">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Distinct Endpoints</span>
+            <span class="stat-value" id="repStatEndpoints">—</span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="report-tabs">
+          <button class="tab-btn active" data-tab="tabCertificates">Certificate Library</button>
+          <button class="tab-btn" data-tab="tabEndpoints">Endpoint Breakdown</button>
+          <button class="tab-btn" data-tab="tabAudit">Audit Tools</button>
+          <button class="tab-btn" data-tab="tabGenerate">Generate Certificate</button>
+        </div>
+
+        <!-- ============ Certificate Library ============ -->
+        <div class="tab-pane active" id="tabCertificates">
+          <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+              <h3 style="font-weight: 600; margin: 0;">Your Certificates</h3>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">GET /dashboard/certificates</span>
+            </div>
+            <div class="table-container">
+              <table class="custom-table" id="certTable">
+                <thead>
+                  <tr>
+                    <th>Certificate</th>
+                    <th>Date Range</th>
+                    <th>Network</th>
+                    <th>Transactions</th>
+                    <th>Generated</th>
+                    <th>Links</th>
+                  </tr>
+                </thead>
+                <tbody id="certTbody">
+                  <tr><td colspan="6" style="text-align:center; color: var(--text-secondary); padding: 24px;">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ Endpoint Breakdown ============ -->
+        <div class="tab-pane" id="tabEndpoints">
+          <div class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+              <h3 style="font-weight: 600; margin: 0;">Volume by Endpoint</h3>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">GET /dashboard/endpoints</span>
+            </div>
+            <div class="table-container">
+              <table class="custom-table" id="endpointTable">
+                <thead>
+                  <tr>
+                    <th>Endpoint</th>
+                    <th>Calls Logged</th>
+                    <th>Totals by Asset</th>
+                  </tr>
+                </thead>
+                <tbody id="endpointTbody">
+                  <tr><td colspan="3" style="text-align:center; color: var(--text-secondary); padding: 24px;">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ Audit Tools ============ -->
+        <div class="tab-pane" id="tabAudit">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+
+            <div class="card">
+              <h3 style="font-weight: 600; margin-bottom: 6px;">Look Up a Transaction</h3>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
+                Free, no sign-in required (<code>GET /audit/lookup</code>) -- you need the exact tx ID.
+                Metadata is shown through the same public allowlist a third party would see.
+              </p>
+              <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                <input type="text" id="lookupTxId" class="form-input" placeholder="Algorand transaction ID" style="flex: 1; min-width: 220px;">
+                <button type="button" id="lookupBtn" class="btn btn-primary">Look Up</button>
+              </div>
+              <div id="lookupResult"></div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-weight: 600; margin-bottom: 6px;">Export Your Full Ledger</h3>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
+                Free for your own service, session-authenticated (<code>GET /audit/report</code>) --
+                every logged transaction with full metadata, not the allowlisted subset.
+              </p>
+              <button type="button" id="exportLedgerBtn" class="btn btn-secondary" style="margin-bottom: 16px;">
+                <i data-lucide="download" style="width: 15px; height: 15px;"></i> Download Full Ledger (JSON)
+              </button>
+              <div id="exportLedgerResult"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============ Generate Certificate ============ -->
+        <div class="tab-pane" id="tabGenerate">
+          <div class="card" style="max-width: 640px;">
+            <h3 style="font-weight: 600; margin-bottom: 6px;">Generate a New Certificate</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">
+              <code>GET /audit/certificate</code> -- hashes and anchors your selected transactions
+              on-chain. This is a paid, x402-gated endpoint ($0.10 in USDC per certificate); see
+              the note below the form for what that means from this browser.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label">Service name</label>
+              <input type="text" id="genService" class="form-input" placeholder="your-service-name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Range</label>
+              <div class="rp-presets" id="genPresets">
+                <button type="button" class="rp-preset" data-preset="30d">Last 30 days</button>
+                <button type="button" class="rp-preset" data-preset="quarter">This quarter</button>
+                <button type="button" class="rp-preset" data-preset="year">This year</button>
+                <button type="button" class="rp-preset rp-preset-active" data-preset="all">All time</button>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <div class="form-group" style="flex: 1; min-width: 160px;">
+                <label class="form-label">From (optional)</label>
+                <input type="date" id="genFrom" class="form-input">
+              </div>
+              <div class="form-group" style="flex: 1; min-width: 160px;">
+                <label class="form-label">To (optional)</label>
+                <input type="date" id="genTo" class="form-input">
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <div class="form-group" style="flex: 1; min-width: 160px;">
+                <label class="form-label">Asset filter (optional)</label>
+                <select id="genAsset" class="form-select">
+                  <option value="">All assets</option>
+                  <option value="USDC">USDC</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex: 1; min-width: 160px;" id="genNetworkGroup">
+                <label class="form-label">Network</label>
+                <select id="genNetwork" class="form-select">
+                  <option value="testnet">Testnet</option>
+                  <option value="mainnet">Mainnet</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top: 4px; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;">
+                Optional -- connect a wallet to pay the $0.10 USDC fee and generate the certificate
+                right from this page. Skip this and the button below still works, showing the
+                CLI fallback command on the server's 402 instead.
+              </p>
+              <div id="genWalletChoices" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="pera">Pera</button>
+                <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="defly">Defly</button>
+                <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="lute">Lute</button>
+                <button type="button" id="genWalletDisconnectBtn" class="btn btn-secondary" style="display: none;">Disconnect</button>
+              </div>
+              <div id="genWalletInfo" style="display: none; margin-top: 8px; font-size: 0.78rem; color: var(--text-secondary);"></div>
+            </div>
+
+            <button type="button" id="genSubmitBtn" class="btn btn-primary" style="margin-top: 12px;">
+              <i data-lucide="file-plus-2" style="width: 15px; height: 15px;"></i> Generate Certificate
+            </button>
+
+            <div id="genResult" style="margin-top: 20px;"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="reports.js"></script>
+  <!-- Optional x402 wallet-payment client (see client/src/pages/reports.js).
+       Not yet built in this environment -- 404s harmlessly until someone
+       runs `cd client && npm install && npm run build`; reports.js above
+       already feature-detects window.AuditPayX402 and falls back to the
+       existing CLI-hint behavior on a 402 when it's absent. -->
+  <script type="module" src="js/reports.js"></script>
+</body>
+</html>

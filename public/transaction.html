@@ -1,0 +1,220 @@
+<!-- filename: transaction.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Live Transaction Stream</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="transaction.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Detail Trace Modal -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-card" id="modalContent"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Populated from the real session (service_name) -- see session.js + transaction.js -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item active">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <i data-lucide="user"></i>
+          <span>User Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Transactions</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu"></i>
+        </button>
+      </header>
+
+      <main class="content-body">
+        
+        <!-- Top Controls Header Row -->
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 16px; margin-bottom: 24px;">
+          <!-- Controls (Search, Filter, Sort) -->
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-left: auto;">
+            <!-- Search Bar -->
+            <div style="position: relative; display: flex; align-items: center;">
+              <i data-lucide="search" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none;"></i>
+              <input type="text" id="txSearchInput" class="form-input" placeholder="Search Tx ID, endpoint..." style="padding-left: 36px; height: 38px; font-size: 0.85rem; width: 220px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary);">
+            </div>
+
+            <!-- Endpoint Filter -- there's no per-transaction success/pending/failed
+                 status server-side (see src/routes/dashboard.js: payment_logs only
+                 ever contains rows that PASSED verification; rejected attempts are
+                 a separate feed on the Fraud & Alerts page), so this filters by
+                 endpoint instead, populated from the service's own real data. -->
+            <div style="position: relative; display: flex; align-items: center;">
+              <i data-lucide="filter" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none; z-index: 1;"></i>
+              <select id="txEndpointFilter" class="form-input" style="padding-left: 36px; padding-right: 28px; height: 38px; font-size: 0.85rem; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; appearance: none; -webkit-appearance: none;">
+                <option value="all" selected>All Endpoints</option>
+              </select>
+              <i data-lucide="chevron-down" style="position: absolute; right: 10px; width: 14px; height: 14px; color: var(--text-secondary); pointer-events: none;"></i>
+            </div>
+
+            <!-- Sort Dropdown (Newest first) -->
+            <div style="position: relative; display: flex; align-items: center;">
+              <i data-lucide="arrow-up-down" style="position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-secondary); pointer-events: none; z-index: 1;"></i>
+              <select id="txSortOrder" class="form-input" style="padding-left: 36px; padding-right: 28px; height: 38px; font-size: 0.85rem; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; appearance: none; -webkit-appearance: none;">
+                <option value="newest" selected>newest first</option>
+                <option value="oldest">oldest first</option>
+                <option value="high-low">amount:high to low</option>
+                <option value="low-high">amount:low to high</option>
+              </select>
+              <i data-lucide="chevron-down" style="position: absolute; right: 10px; width: 14px; height: 14px; color: var(--text-secondary); pointer-events: none;"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Metric Cards -- populated from GET /dashboard/overview (transaction.js).
+             "Blocked/Flagged" from the old mock had no real analog on THIS table --
+             payment_logs only ever holds rows that already passed verification, so
+             it's replaced with the real rejected-attempts count (that feed lives on
+             the Fraud & Alerts page, not here). -->
+        <div class="stats-grid" style="margin-bottom: 24px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="stat-card">
+            <span class="stat-label">Verified Transactions</span>
+            <span class="stat-value" id="txStatTotal">—</span>
+            <span style="font-size: 0.75rem; color: var(--accent-light);" id="txStatVolume">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Shown On This Page</span>
+            <span class="stat-value" id="txStatShown">—</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Most recent, loaded from the server</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Distinct Endpoints</span>
+            <span class="stat-value" id="txStatEndpoints">—</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Routes logged under this service</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Rejected Attempts</span>
+            <span class="stat-value" style="color: var(--danger);" id="txStatRejected">—</span>
+            <span style="font-size: 0.75rem; color: var(--danger);">See Fraud &amp; Alerts</span>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Card -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 20px;">
+            <!-- Action Buttons: Export first, then Reload icon only -->
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="position: relative;">
+                <button id="exportDropdownBtn" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                  <span>Export</span>
+                  <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
+                </button>
+                <div id="exportMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 4px); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 100; min-width: 130px; overflow: hidden;">
+                  <button id="exportPdfBtn" style="width: 100%; text-align: left; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="file-text" style="width: 14px; height: 14px; color: #ef4444;"></i> Export PDF
+                  </button>
+                  <button id="exportExcelBtn" style="width: 100%; text-align: left; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border-color);">
+                    <i data-lucide="file-spreadsheet" style="width: 14px; height: 14px; color: #10b981;"></i> Export Excel
+                  </button>
+                </div>
+              </div>
+
+              <button id="reloadTxBtn" class="btn btn-secondary" title="Reload Transactions" style="padding: 8px 10px; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center;">
+                <i data-lucide="rotate-cw" id="reloadIcon" style="width: 16px; height: 16px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Transaction_ID</th>
+                  <th>Endpoint</th>
+                  <th>Amount</th>
+                  <th>Date &amp; Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <!-- JavaScript populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- View All Transactions Button -->
+          <div style="text-align: center; margin-top: 20px;">
+            <button id="viewAllTxBtn" class="btn btn-secondary" style="padding: 8px 24px; font-size: 0.85rem; font-weight: 600;">
+              View All Transactions
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="transaction.js"></script>
+</body>
+</html>

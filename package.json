@@ -1,0 +1,50 @@
+{
+  "name": "auditpay-server",
+  "version": "0.1.0",
+  "description": "Pay-per-query payment logging & audit infrastructure for x402 on Algorand.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test-client": "node scripts/test-client.js",
+    "get-key": "node scripts/mnemonic-to-key.js",
+    "generate-wallet": "node scripts/generate-wallet.js",
+    "register-service": "node scripts/register-service.js",
+    "dashboard-login": "node scripts/dashboard-login.js",
+    "dashboard-login-mainnet": "node scripts/dashboard-login.js --network mainnet",
+    "test-report": "node scripts/test-report.js",
+    "test-report-mainnet": "node scripts/test-report.js --network mainnet",
+    "admin-action": "node scripts/admin-action.js",
+    "admin-report": "node scripts/admin-report.js",
+    "metadata-allowlist": "node scripts/metadata-allowlist.js",
+    "verify-fixes": "node scripts/verify-fixes.js",
+    "verify-fixes-mainnet": "node scripts/verify-fixes.js --network mainnet --yes-spend-real-money",
+    "verify-certificate": "node scripts/verify-certificate.js",
+    "check-client-build": "node scripts/check-client-build-freshness.js",
+    "log-test-payment": "node scripts/log-test-payment.js",
+    "log-test-payment-mainnet": "node scripts/log-test-payment.js --network mainnet --yes-spend-real-money"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@txnlab/use-wallet-react": "^4.6.0",
+    "@x402-avm/avm": "^2.6.1",
+    "@x402-avm/core": "^2.6.1",
+    "@x402-avm/express": "^2.6.1",
+    "@x402-avm/fetch": "^2.6.1",
+    "algosdk": "^3.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^2.4.5",
+    "qrcode": "^1.5.4",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@x402-avm/axios": "^2.6.1",
+    "axios": "^1.7.7"
+  }
+}

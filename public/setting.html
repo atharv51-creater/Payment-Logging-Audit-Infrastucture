@@ -1,0 +1,213 @@
+<!-- filename: setting.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Settings</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="setting.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    <!-- Single Shared Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Populated from the real session (service_name) -- see session.js + setting.js -->
+      <div class="user-profile-card">
+        <div class="avatar" id="sidebarAvatar">SV</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Service</span>
+          <span class="user-role" id="sidebarUserEmail">Not signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="wallet.html" class="nav-item">
+          <i data-lucide="wallet"></i>
+          <span>Wallet</span>
+        </a>
+        <a href="transaction.html" class="nav-item">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="fraud.html" class="nav-item">
+          <i data-lucide="shield-alert"></i>
+          <span>Fraud & Alerts</span>
+        </a>
+        <a href="reports.html" class="nav-item">
+          <i data-lucide="file-check-2"></i>
+          <span>Reports</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+          <i data-lucide="user"></i>
+          <span>Service Profile</span>
+        </a>
+        <a href="setting.html" class="nav-item active">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="home.html" class="logout-btn" style="text-decoration: none; justify-content: space-between;">
+          <span>Sign Out</span>
+          <i data-lucide="log-out" style="width: 16px;"></i>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 0.8rem;">CL</div>
+          <span style="font-family: var(--font-heading); font-weight: 700;">Settings</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu"></i>
+        </button>
+      </header>
+
+      <main class="content-body">
+
+        <div style="margin-bottom: 24px;">
+          <h1 style="font-size: 1.75rem; margin-bottom: 8px;">Preferences &amp; Account</h1>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            This system has no user accounts to edit -- a company signs in as a
+            wallet-bound service name (see the Service Profile page). What's
+            here is real, local dashboard preferences plus your actual
+            registration &amp; session state.
+          </p>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="settings-tabs">
+          <button class="tab-btn active" data-tab="tabPreferences">Preferences</button>
+          <button class="tab-btn" data-tab="tabAccount">Account &amp; Security</button>
+        </div>
+
+        <!-- Preferences Tab -- theme + language are real (i18n.js), and the
+             certificate network default is a real preference too: reports.js
+             reads it as the initial network for GET /audit/certificate. -->
+        <div class="tab-pane active" id="tabPreferences">
+          <div class="card" style="max-width: 600px;">
+            <h3 style="margin-bottom: 16px;">Dashboard Preferences</h3>
+
+            <div class="form-group">
+              <label class="form-label">Theme Mode</label>
+              <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <button type="button" class="btn btn-secondary" id="prefThemeDark" style="flex: 1; justify-content: center; gap: 8px; padding: 10px 16px;">
+                  <i data-lucide="moon" style="width: 16px; height: 16px;"></i> <span>Dark Mode</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="prefThemeLight" style="flex: 1; justify-content: center; gap: 8px; padding: 10px 16px;">
+                  <i data-lucide="sun" style="width: 16px; height: 16px;"></i> <span>Light Mode</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <select id="prefLanguage" class="form-input" style="background: var(--bg-surface); color: var(--text-primary);">
+                <option value="en-US" selected>English (US)</option>
+                <option value="en-UK">English (UK)</option>
+                <option value="es">Spanish (Español)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="ja">Japanese (日本語)</option>
+                <option value="zh">Chinese (中文)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="prefNetworkGroup" style="display: none;">
+              <label class="form-label">Default network for certificate generation</label>
+              <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <button type="button" class="btn btn-secondary" id="prefNetworkTestnet" data-network="testnet" style="flex: 1; justify-content: center; padding: 10px 16px;">Testnet</button>
+                <button type="button" class="btn btn-secondary" id="prefNetworkMainnet" data-network="mainnet" style="flex: 1; justify-content: center; padding: 10px 16px;">Mainnet</button>
+              </div>
+              <p style="font-size: 0.775rem; color: var(--text-secondary); margin-top: 8px;">
+                Used as the starting network on the Reports page's "Generate certificate" form. Only shown because this server has mainnet enabled (<code>GET /health</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account & Security Tab -- real identity (GET /services/:name),
+             real session controls, and an honest explanation of how
+             rebinding/revocation actually works on this system (admin-
+             mediated, never a self-service form field). -->
+        <div class="tab-pane" id="tabAccount">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Registered Service</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);">Service name</span>
+                  <strong id="acctServiceName">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);">Wallet address</span>
+                  <code id="acctWalletAddress" style="font-family: monospace; font-size: 0.8rem;">—</code>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);">Approval status</span>
+                  <span id="acctStatusBadge">—</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);">Registered</span>
+                  <span id="acctRegisteredAt">—</span>
+                </div>
+                <a href="profile.html" style="font-size: 0.8rem; color: var(--accent-light); text-decoration: none; margin-top: 4px;">View full Service Profile →</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom: 16px;">Session</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface); border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 16px;">
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;" id="sessSignedInAs">Signed in</strong>
+                  <span style="font-size: 0.775rem; color: var(--text-secondary);">24-hour session token, wallet-signed at login</span>
+                </div>
+                <button type="button" id="signOutBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Sign Out</button>
+              </div>
+
+              <h4 style="font-size: 0.95rem; margin-bottom: 8px;">Changing your registered wallet</h4>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                A service name is permanently bound to one Algorand address once registered
+                (first registration wins -- see <code>src/services.js</code>). There is no self-service
+                "change wallet" form, by design: rebinding a name requires a fresh signature from the
+                <em>new</em> address AND an operator using the admin key to bypass the existing lock
+                (<code>POST /admin/services/:name/reassign</code>). If you need to move to a new wallet,
+                have the new address sign the registration challenge and ask your operator to reassign it.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="session.js"></script>
+  <script src="setting.js"></script>
+</body>
+</html>

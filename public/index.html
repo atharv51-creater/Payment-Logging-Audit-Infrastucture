@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Payment Logging & Audit Certificates for Algorand x402</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="home.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Horizontal Navigation Bar -->
+    <header class="home-navbar">
+      <div class="home-navbar-container">
+        <!-- Brand Logo -->
+        <a href="index.html" class="home-brand">
+          <div class="logo-icon">CL</div>
+          <div class="logo-text">
+            AuditPay
+            <span class="logo-tag">Algorand Intelligence</span>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav>
+          <ul class="home-nav-links">
+            <li><a href="#features" class="home-nav-link">Features</a></li>
+            <li><a href="#technology" class="home-nav-link">Technology</a></li>
+            <li><a href="#contact" class="home-nav-link">Contact</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right Side Actions: Theme Switcher & Get Started Button -->
+        <div class="home-nav-actions">
+          <button class="btn btn-outline btn-sm" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+            <span>☀️ Light Mode</span>
+          </button>
+          
+          <a href="login.html" class="btn btn-primary" id="getStartedBtn">
+            Enter App <i data-lucide="arrow-right" style="width: 16px;"></i>
+          </a>
+
+          <!-- Mobile Hamburger Toggle Button -->
+          <button class="mobile-nav-toggle" id="mobileHomeNavBtn" aria-label="Toggle navigation menu">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper-full">
+      <main class="content-body">
+        
+        <!-- Hero Section -->
+        <section class="hero-section" id="overview">
+          <div class="hero-content-wrapper">
+            <div class="hero-badge">
+              <span class="status-pulse"></span> x402 Payment Infrastructure on Algorand
+            </div>
+
+            <h1 class="hero-title">
+              Verifiable Proof-of-Payment for x402 Services
+            </h1>
+            
+            <p class="hero-subtitle">
+              AuditPay logs every x402 payment event your service settles on Algorand, checks each one against the chain before it's trusted, and turns your ledger into a Merkle-anchored audit certificate that customers, investors, and auditors can independently verify — no login required.
+            </p>
+
+            <!-- Search Bar Input for Algorand Addresses & ASA IDs -->
+            <div class="search-box">
+              <i data-lucide="search" style="color: var(--algo-green); width: 22px; height: 22px; margin-left: 8px;"></i>
+              <input type="text" id="heroSearchInput" placeholder="Look up an Algorand address, ASA ID, or transaction hash..." autocomplete="off">
+              <button class="btn btn-primary" id="heroSearchBtn">
+                Inspect on Algorand <i data-lucide="shield-check" style="width: 18px;"></i>
+              </button>
+            </div>
+
+            <div id="searchResultArea" style="display: none; max-width: 760px; margin: 0 auto; text-align: left;"></div>
+
+            <!-- Get Started Action CTA -->
+            <div style="display: flex; gap: 16px; margin-top: 28px; align-items: center; justify-content: center; flex-wrap: wrap;">
+              <a href="login.html" class="btn btn-primary btn-lg">
+                Launch Dashboard <i data-lucide="chevron-right" style="width: 18px;"></i>
+              </a>
+              <a href="verify.html" class="btn btn-secondary btn-lg">
+                Verify a Certificate
+              </a>
+            </div>
+
+            <!-- Quick Metrics Grid -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-value">$0.01</span>
+                <span class="stat-label">Per Payment Logged — Pay-Per-Use, No Subscriptions</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value">100%</span>
+                <span class="stat-label">Transactions Verified On-Chain Before Storage</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value">Merkle</span>
+                <span class="stat-label">Proof Attached to Every Logged Row</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-value">&lt; 2.8s</span>
+                <span class="stat-label">Algorand Block Finality</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Core Product Features Section -->
+        <section style="margin-top: 80px;" id="features">
+          <div style="margin-bottom: 40px; text-align: center; max-width: 720px; margin-left: auto; margin-right: auto;">
+            <h2 style="font-size: 2.25rem; margin-bottom: 12px;">Core Capabilities</h2>
+            <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">
+              Built for x402 services on Algorand that need to prove — not just claim — that a payment settled.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="shield-check"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Verified Payment Logging</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                <code>POST /log</code> records a payment event for $0.01 per call — but only after the transaction ID is checked against the Algorand indexer, on testnet or mainnet, so nothing unverified ever gets stored.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="search-check"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Free Public Receipts</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                Anyone holding a transaction ID can pull its receipt via <code>/audit/lookup</code> at no cost. Services get their own full ledger through <code>/audit/report</code>, scoped by wallet session or admin key.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="git-fork"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Merkle-Anchored Certificates</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                <code>/audit/certificate</code> builds a Merkle tree over a service's logged payments and anchors the report hash — Merkle root included — directly on Algorand.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="file-check-2"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Independent Verification</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                Every certificate is viewable, downloadable as PDF or CSV, and every single row carries its own Merkle proof — so one transaction can be checked without trusting the other 99,999.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="key-round"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Wallet Sign-In, No Passwords</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                Dashboard login uses ARC-14: sign a zero-ALGO challenge transaction with Pera, Defly, or Lute to prove control of your registered address — nothing to broadcast, nothing to remember.
+              </p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i data-lucide="users-round"></i></div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Service Registration & Admin Controls</h3>
+              <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6;">
+                Each service name is bound to one Algorand address by a signed message, first registration wins, and an admin dashboard handles approvals across every registered service.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section style="margin-top: 80px;" id="technology">
+          <div style="margin-bottom: 40px; text-align: center; max-width: 720px; margin-left: auto; margin-right: auto;">
+            <h2 style="font-size: 2.25rem; margin-bottom: 12px;">How the Pipeline Works</h2>
+            <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">
+              Every payment is gated, verified, and provable — from the moment it's logged to the certificate you hand an auditor.
+            </p>
+          </div>
+
+          <!-- Architecture Cards Grid -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 40px;">
+            <div class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 28px;">
+              <div style="color: var(--algo-green); font-size: 1.75rem;"><i data-lucide="zap"></i></div>
+              <h3 style="font-size: 1.2rem;">x402 Pay-Per-Use Gating</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                Only the routes that need it are priced — logging a payment or generating a certificate — each a flat, small fee. Everything else, including every verification route, is free. No subscriptions.
+              </p>
+              <span class="badge badge-success" style="align-self: flex-start;">Pay-Per-Call</span>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 28px;">
+              <div style="color: var(--algo-green); font-size: 1.75rem;"><i data-lucide="cpu"></i></div>
+              <h3 style="font-size: 1.2rem;">On-Chain Verification</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                Every claimed transaction ID is checked against the Algorand indexer, with retries, before it's ever trusted or stored — a claim is only as good as the chain confirms it is.
+              </p>
+              <span class="badge badge-algo" style="align-self: flex-start;">Indexer-Checked</span>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 28px;">
+              <div style="color: var(--algo-green); font-size: 1.75rem;"><i data-lucide="git-fork"></i></div>
+              <h3 style="font-size: 1.2rem;">Merkle Proof Engine</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                A Merkle tree is built over a service's full ledger, so any single transaction can be verified against the anchored root without exposing or trusting the rest of the ledger.
+              </p>
+              <span class="badge badge-algo" style="align-self: flex-start;">Tamper-Evident</span>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 28px;">
+              <div style="color: var(--algo-green); font-size: 1.75rem;"><i data-lucide="lock"></i></div>
+              <h3 style="font-size: 1.2rem;">Anchored Certificates</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                The report hash — including the Merkle root — is anchored on Algorand itself, so a certificate can't be quietly edited after the fact without the anchor no longer matching.
+              </p>
+              <span class="badge badge-success" style="align-self: flex-start;">On-Chain Anchor</span>
+            </div>
+          </div>
+
+          <!-- Supported Networks Block -->
+          <div class="card" style="padding: 32px;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 16px; text-align: center;">Built on Algorand</h3>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">
+              AuditPay logs and anchors payments settled in USDC over x402, on either Algorand network — same verification, same certificates.
+            </p>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;">
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-algo); padding: 10px 20px; border-radius: 99px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; color: var(--algo-green);">
+                <span>●</span> Algorand Mainnet
+              </div>
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 99px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;">
+                <span style="color: var(--algo-green);">●</span> Algorand Testnet
+              </div>
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 99px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem;">
+                <span style="color: #2775CA;">●</span> USDC (x402 Settlement Asset)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section style="margin-top: 80px; margin-bottom: 60px;" id="contact">
+          <div style="margin-bottom: 40px; text-align: center; max-width: 720px; margin-left: auto; margin-right: auto;">
+            <h2 style="font-size: 2.25rem; margin-bottom: 12px;">Get Your Service Integrated</h2>
+            <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">
+              Register a service name, wire up logging after your x402 payments settle, and start generating certificates your customers can verify themselves.
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
+            <!-- Left Info Card -->
+            <div class="card" style="padding: 32px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 style="font-size: 1.4rem; margin-bottom: 16px;">Ways to Reach Us</h3>
+                <p style="color: var(--text-secondary); font-size: 0.925rem; line-height: 1.6; margin-bottom: 24px;">
+                  Whether you're registering a service, generating your first certificate, or verifying one someone handed you.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                  <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="color: var(--algo-green); font-size: 1.2rem;"><i data-lucide="mail"></i></div>
+                    <div>
+                      <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Support Email</span>
+                      <strong style="font-size: 0.95rem;">support@auditpay.io</strong>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="color: var(--algo-green); font-size: 1.2rem;"><i data-lucide="file-check-2"></i></div>
+                    <div>
+                      <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Verify a Certificate</span>
+                      <strong style="font-size: 0.95rem;">No account needed — <a href="verify.html" style="color: var(--algo-green);">verify.html</a></strong>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="color: var(--algo-green); font-size: 1.2rem;"><i data-lucide="key-round"></i></div>
+                    <div>
+                      <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Register a Service</span>
+                      <strong style="font-size: 0.95rem;">Sign a message with your Algorand wallet</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <span class="badge badge-success">● Algorand Testnet & Mainnet Supported</span>
+              </div>
+            </div>
+
+            <!-- Right Form Card -->
+            <div class="card" style="padding: 32px;">
+              <h3 style="font-size: 1.4rem; margin-bottom: 20px;">Request Access</h3>
+              <form id="contactForm" style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" class="form-input" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Work Email</label>
+                  <input type="email" class="form-input" placeholder="alex@yourservice.io" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Service Name</label>
+                  <input type="text" class="form-input" placeholder="e.g. demo-gpu-marketplace" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">What do you need?</label>
+                  <select class="form-input" style="background: var(--bg-surface); color: var(--text-primary);">
+                    <option>Register a new service name</option>
+                    <option>Help wiring up POST /log</option>
+                    <option>Generating my first audit certificate</option>
+                    <option>Admin / multi-service access</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="padding: 12px; font-size: 1rem; margin-top: 8px;">
+                  <i data-lucide="send"></i> Submit Request
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Multi-Column Footer -->
+      <footer style="border-top: 1px solid var(--border-color); background-color: var(--bg-sidebar); padding: 60px 0 32px 0;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 32px;">
+          <!-- Top Grid Section -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 48px;">
+            <!-- Column 1: Brand Info -->
+            <div style="grid-column: span 1; max-width: 320px;">
+              <a href="index.html" class="home-brand" style="margin-bottom: 16px; display: inline-flex;">
+                <div class="logo-icon">CL</div>
+                <div class="logo-text">
+                  AuditPay
+                  <span class="logo-tag">Algorand Intelligence</span>
+                </div>
+              </a>
+              <p style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; margin-bottom: 20px;">
+                Pay-per-use payment logging and Merkle-anchored audit certificates for x402 services settling on Algorand.
+              </p>
+              <div style="display: flex; gap: 14px; color: var(--text-secondary);">
+                <a href="#" style="color: inherit; text-decoration: none;" title="Twitter"><i data-lucide="twitter" style="width: 18px; height: 18px;"></i></a>
+                <a href="#" style="color: inherit; text-decoration: none;" title="GitHub"><i data-lucide="github" style="width: 18px; height: 18px;"></i></a>
+                <a href="#" style="color: inherit; text-decoration: none;" title="Discord"><i data-lucide="message-square" style="width: 18px; height: 18px;"></i></a>
+                <a href="#" style="color: inherit; text-decoration: none;" title="LinkedIn"><i data-lucide="linkedin" style="width: 18px; height: 18px;"></i></a>
+              </div>
+            </div>
+
+            <!-- Column 2: Solutions -->
+            <div>
+              <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Solutions</h4>
+              <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--text-secondary);">
+                <li><a href="#features" style="color: inherit; text-decoration: none;">Verified Payment Logging</a></li>
+                <li><a href="#features" style="color: inherit; text-decoration: none;">Free Audit Reports</a></li>
+                <li><a href="#features" style="color: inherit; text-decoration: none;">Merkle-Anchored Certificates</a></li>
+                <li><a href="verify.html" style="color: inherit; text-decoration: none;">Live Certificate Verification</a></li>
+                <li><a href="#features" style="color: inherit; text-decoration: none;">Wallet Sign-In (ARC-14)</a></li>
+              </ul>
+            </div>
+
+            <!-- Column 3: Platform & Architecture -->
+            <div>
+              <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Platform</h4>
+              <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--text-secondary);">
+                <li><a href="#technology" style="color: inherit; text-decoration: none;">x402 Pay-Per-Use Gating</a></li>
+                <li><a href="#technology" style="color: inherit; text-decoration: none;">On-Chain Verification</a></li>
+                <li><a href="#technology" style="color: inherit; text-decoration: none;">Merkle Proof Engine</a></li>
+                <li><a href="#technology" style="color: inherit; text-decoration: none;">Service Registration</a></li>
+                <li><a href="#technology" style="color: inherit; text-decoration: none;">System Status (<span style="color: var(--algo-green);">● Operational</span>)</a></li>
+              </ul>
+            </div>
+
+            <!-- Column 4: Resources & Legal -->
+            <div>
+              <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em;">Resources & Legal</h4>
+              <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--text-secondary);">
+                <li><a href="#contact" style="color: inherit; text-decoration: none;">API Documentation</a></li>
+                <li><a href="#contact" style="color: inherit; text-decoration: none;">Pricing ($0.01 / call)</a></li>
+                <li><a href="#contact" style="color: inherit; text-decoration: none;">Privacy Policy</a></li>
+                <li><a href="#contact" style="color: inherit; text-decoration: none;">Terms of Service</a></li>
+                <li><a href="verify.html" style="color: inherit; text-decoration: none;">Verify a Certificate</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bottom Bar -->
+          <div style="border-top: 1px solid var(--border-color); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: var(--text-muted);">
+            <div>
+              © 2026 AuditPay Inc. Payment logging & audit infrastructure for Algorand. All rights reserved.
+            </div>
+            <div style="display: flex; gap: 24px;">
+              <a href="#contact" style="color: inherit; text-decoration: none;">Security</a>
+              <a href="#contact" style="color: inherit; text-decoration: none;">Privacy</a>
+              <a href="#contact" style="color: inherit; text-decoration: none;">Terms</a>
+              <a href="#contact" style="color: inherit; text-decoration: none;">Compliance</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

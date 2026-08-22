@@ -1,0 +1,94 @@
+<!-- filename: register.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var savedTheme = localStorage.getItem('auditpay_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuditPay - Register Account</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="login.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="top-right-theme">
+    <button class="theme-toggle-btn" id="themeToggleBtn" style="padding: 8px 12px;">
+      <span>☀️</span>
+    </button>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-icon" style="width: 48px; height: 48px; font-size: 1.2rem;">CL</div>
+        <div>
+          <h2 style="font-size: 1.5rem;">Create User Account</h2>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px;">Join AuditPay Intelligence Portal</p>
+        </div>
+      </div>
+
+      <!-- Alert Message Container -->
+      <div id="registerAlert" style="display: none; padding: 10px 14px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 500;"></div>
+
+      <!-- Registration: claims a service_name by proving control of a
+           wallet address (ARC-14 signature), see src/services.js
+           issueWalletRegistrationChallenge / registerServiceWithSignedTxn.
+           First registration to a given service_name wins; no password
+           exists server-side. -->
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="serviceNameInput">Service Name</label>
+          <input type="text" id="serviceNameInput" class="form-input" placeholder="A unique name for your service (e.g. acme-api)" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Network</label>
+          <div class="segmented-toggle" id="networkToggle">
+            <button type="button" class="segmented-toggle-btn active" data-network="testnet">Testnet</button>
+            <button type="button" class="segmented-toggle-btn" data-network="mainnet">Mainnet</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Wallet</label>
+          <div class="wallet-btn-row" id="walletButtonRow">
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="pera">Pera</button>
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="defly">Defly</button>
+            <button type="button" class="btn btn-secondary wallet-choice-btn" data-wallet="lute">Lute</button>
+          </div>
+          <div class="wallet-connected-chip" id="connectedWalletChip" style="display:none;">
+            <span class="wallet-connected-dot"></span>
+            <span class="wallet-connected-text" id="connectedWalletText"></span>
+            <button type="button" class="wallet-switch-btn" id="switchWalletBtn">Switch</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width: 100%; padding: 12px; color: #ffffff; font-weight: 600;" disabled>
+          <i data-lucide="user-plus"></i> Connect Wallet First
+        </button>
+
+        <div style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+          Already have an account? <a href="login.html" style="color: var(--accent-light); font-weight: 600; text-decoration: none;">Sign In</a>
+        </div>
+      </form>
+
+      <div style="text-align: center; font-size: 0.8rem; color: var(--text-secondary);">
+        <a href="home.html" style="color: var(--text-muted); text-decoration: none;">← Back to Home Page</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script type="module" src="js/register.js"></script>
+</body>
+</html>

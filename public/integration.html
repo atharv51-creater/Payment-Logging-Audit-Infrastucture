@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Integration Guide — Payment Audit API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1220;
+    --ink-soft: #16213a;
+    --paper: #f7f5ef;
+    --paper-line: #e4e0d4;
+    --signal: #00c389;
+    --signal-deep: #00875f;
+    --amber: #e8a33d;
+    --coral: #ff5d5d;
+    --text-dim: #8a8578;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  a { color: var(--signal-deep); }
+
+  /* ---------- Layout ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+  }
+
+  .sidebar {
+    background: var(--ink);
+    color: #cfd6e4;
+    padding: 32px 24px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar .brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 4px;
+  }
+  .sidebar .title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 28px;
+  }
+  .sidebar nav a {
+    display: block;
+    color: #9aa4bb;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 7px 0;
+    border-left: 2px solid transparent;
+    padding-left: 12px;
+    margin-left: -12px;
+  }
+  .sidebar nav a:hover { color: #fff; }
+  .sidebar .group-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5c6683;
+    margin: 22px 0 6px;
+  }
+
+  .content { padding: 56px 48px 120px; max-width: 780px; }
+  @media (max-width: 600px) { .content { padding: 32px 20px 80px; } }
+
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; margin: 56px 0 14px; padding-top: 8px; border-top: 1px solid var(--paper-line); }
+  h2:first-of-type { border-top: none; margin-top: 32px; }
+  h3 { font-size: 16px; margin: 28px 0 10px; }
+  p { color: #3a382f; }
+  .lede { font-size: 16px; color: #5b5747; max-width: 60ch; }
+
+  code {
+    font-family: var(--mono);
+    background: #ece8db;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--ink);
+    color: #d8e8de;
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge-free { background: #e6f8f1; color: var(--signal-deep); }
+  .badge-paid { background: #fdeedc; color: #a4650f; }
+
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 4px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--paper-line); }
+  th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+  td:last-child, th:last-child { text-align: right; font-family: var(--mono); }
+
+  .callout {
+    border-left: 3px solid var(--signal);
+    background: #eef8f3;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    margin: 18px 0;
+  }
+  .callout.warn { border-color: var(--coral); background: #fdeeee; }
+
+  /* ---------- Signature element: the receipt strip ---------- */
+  .receipt {
+    background: #fff;
+    border: 1px solid var(--paper-line);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    max-width: 340px;
+    margin: 20px 0 32px;
+    position: relative;
+    box-shadow: 0 10px 24px -14px rgba(11, 18, 32, 0.35);
+  }
+  .receipt::before, .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 10px;
+    background:
+      radial-gradient(circle at 6px 5px, transparent 5px, #fff 5.5px) repeat-x;
+    background-size: 12px 10px;
+  }
+  .receipt::before { top: -6px; background-color: var(--paper); }
+  .receipt::after { bottom: -6px; transform: rotate(180deg); background-color: var(--paper); }
+  .receipt-body { padding: 18px 18px 14px; }
+  .receipt-row { display: flex; justify-content: space-between; padding: 3px 0; color: #4a473c; }
+  .receipt-row.total { border-top: 1px dashed var(--paper-line); margin-top: 8px; padding-top: 8px; font-weight: 600; color: var(--ink); }
+  .receipt-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--signal-deep); font-size: 11px; margin-top: 10px; }
+  .receipt-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+
+  footer { color: var(--text-dim); font-size: 12px; margin-top: 60px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">x402 · algorand</div>
+    <div class="title">Payment Audit API</div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#pricing">Pricing</a>
+      <div class="group-label">For companies (backend)</div>
+      <a href="#server-log">Logging payments · POST /log</a>
+      <div class="group-label">For users (browser)</div>
+      <a href="#wallet-connect">Connecting a wallet</a>
+      <a href="#browser-audit">Audit &amp; certificates</a>
+      <div class="group-label">Reference</div>
+      <a href="#security">Security model</a>
+      <a href="#networks">Testnet vs. mainnet</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1 id="overview">Integrate with the Payment Audit API</h1>
+    <p class="lede">
+      This service records x402 payment receipts on Algorand and sells
+      verified audit reports and hash-anchored certificates back to the
+      companies that need proof those payments settled. Every paid call is
+      settled per-request — there are no subscriptions, stored balances, or
+      standing authorizations.
+    </p>
+
+    <div class="receipt">
+      <div class="receipt-body">
+        <div class="receipt-row"><span>GET /audit/certificate</span><span>$0.10</span></div>
+        <div class="receipt-row"><span>signed by</span><span>connected wallet</span></div>
+        <div class="receipt-row"><span>settles to</span><span>your service address</span></div>
+        <div class="receipt-row total"><span>charged</span><span>exactly $0.10</span></div>
+        <div class="receipt-tag"><span class="dot"></span> verified on-chain, per call</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);">
+      This is the only endpoint left that actually charges a wallet per
+      call — see the pricing table below for what's free now.
+    </p>
+
+    <h2 id="pricing">Pricing</h2>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Who calls it</th><th>Price</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /log</code></td><td>Your backend</td><td><span class="badge badge-paid">paid</span></td></tr>
+        <tr><td><code>GET /audit/lookup</code></td><td>Anyone (no wallet needed)</td><td><span class="badge badge-free">free</span></td></tr>
+        <tr><td><code>GET /audit/report</code></td><td>Browser (wallet sign-in, no payment)</td><td><span class="badge badge-free">free</span></td></tr>
+        <tr><td><code>GET /audit/certificate</code></td><td>Browser (wallet)</td><td>$0.10</td></tr>
+        <tr><td><code>GET /certificates/:id</code>, <code>/pdf</code>, <code>/csv</code>, <code>/view</code></td><td>Anyone</td><td><span class="badge badge-free">free</span></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--text-dim);">
+      <code>GET /audit/lookup</code> needs a real transaction ID to return
+      anything, so knowing one is the only thing gating it. <code>GET
+      /audit/report</code> is a full ledger export for one service, so it
+      needs a one-time wallet signature to prove which service you're
+      logging in as (no payment, no gas) — you'll only ever see your own
+      service's data through it. An admin key unlocks the cross-service
+      view instead; see <code>scripts/metadata-allowlist.js</code> and
+      <code>scripts/admin-action.js</code> for the operator-side tools.
+    </p>
+    <p style="font-size:13px;color:var(--text-dim);">
+      Certificate downloads are free once generated, so a certificate can be
+      shared with an auditor or investor without them needing a wallet at all
+      — only <em>generating</em> it required payment.
+    </p>
+
+    <h2 id="server-log">For companies: logging payments (server-to-server)</h2>
+    <p>
+      If your backend settles payments elsewhere and wants us to record and
+      later attest to them, call <code>POST /log</code> directly from your
+      server. This is a machine-to-machine integration — no browser, no
+      wallet-connect UI, no human approval step. Your server holds its own
+      funded Algorand account and signs each payment automatically.
+    </p>
+    <div class="callout warn">
+      Your integration key never touches our infrastructure. It lives only
+      in your own backend's environment, the same way <code>CLIENT_AVM_PRIVATE_KEY</code>
+      works in our own test client — we never ask for it, and you should
+      never send it to us in a request.
+    </div>
+    <pre><code>import axios from "axios";
+import { wrapAxiosWithPayment, x402Client } from "@x402-avm/axios";
+import { registerExactAvmScheme } from "@x402-avm/avm/exact/client";
+import { toClientAvmSigner } from "@x402-avm/avm";
+
+const signer = toClientAvmSigner(process.env.YOUR_SERVICE_AVM_PRIVATE_KEY);
+const client = new x402Client();
+registerExactAvmScheme(client, { signer });
+
+const api = wrapAxiosWithPayment(axios.create({ baseURL: "https://api.yourdomain.com" }), client);
+
+// 402 responses are paid and retried automatically.
+await api.post("/log", {
+  tx_id: "...",
+  service_name: "your-service-name",
+  payer_address: "...",
+  pay_to_address: "...",
+  amount: "500000",
+  asset: "USDC",
+});</code></pre>
+
+    <h2 id="wallet-connect">For users: connecting a wallet (browser)</h2>
+    <p>
+      Generating a certificate is the only action left that pays with an
+      Algorand wallet (Pera, Defly, or Lute) per call. Looking up a receipt
+      needs no wallet at all. Viewing your own report needs a wallet too,
+      but only to sign in once — proving which service you are — not to
+      pay anything. No account, email, or password either way — the wallet
+      connection <em>is</em> the identity.
+    </p>
+    <ol>
+      <li>Click <strong>Connect Wallet</strong>. Your wallet app opens a QR
+        code (desktop) or opens directly (mobile).</li>
+      <li>Approve the connection in your wallet. Only your public address is
+        shared with this site — never a key or seed phrase.</li>
+      <li>When you request something paid (certificates) or sign in (reports),
+        your wallet shows you exactly what you're approving — a payment
+        amount and recipient, or a zero-value sign-in transaction — before
+        you approve it.</li>
+      <li>Reject anything you don't recognize. Nothing is ever charged or
+        signed without that explicit, per-transaction approval.</li>
+    </ol>
+    <div class="callout">
+      We will never ask you to paste a seed phrase or private key into this
+      site, in any form. If anything claiming to be us asks for one, it isn't us.
+    </div>
+
+    <h2 id="browser-audit">Audit &amp; certificate endpoints</h2>
+    <p><code>GET /audit/lookup</code> needs nothing but the transaction ID:</p>
+    <pre><code>const res = await fetch(`/audit/lookup?txId=${txId}`);
+const receipt = await res.json();</code></pre>
+
+    <p><code>GET /audit/report</code> needs a session token instead of a payment
+      — obtained once via the same wallet-sign-in flow the Company Dashboard
+      uses (<code>GET /auth/challenge</code> → sign → <code>POST /auth/login</code>,
+      see <code>frontend/src/wallet/useDashboardLogin.js</code>):</p>
+    <pre><code>const res = await fetch("/audit/report", {
+  headers: { Authorization: `Bearer ${sessionToken}` },
+});
+const report = await res.json(); // scoped to YOUR service only</code></pre>
+
+    <p><code>GET /audit/certificate</code> is the one call still gated by an
+      actual x402 payment:</p>
+    <pre><code>import { useWallet } from "@txnlab/use-wallet-react";
+import { x402Client } from "@x402-avm/core/client";
+import { registerExactAvmScheme } from "@x402-avm/avm/exact/client";
+import { wrapFetchWithPayment } from "@x402-avm/fetch";
+
+const { activeAccount, signTransactions } = useWallet();
+
+const signer = {
+  address: activeAccount.address,
+  signTransactions: (txns, indexes) => signTransactions(txns, indexes),
+};
+const client = new x402Client();
+registerExactAvmScheme(client, { signer });
+const payFetch = wrapFetchWithPayment(fetch, client);
+
+// Pops the wallet's approval prompt for exactly $0.10, then completes.
+const res = await payFetch("/audit/certificate?service=your-service-name");
+const certificate = await res.json();</code></pre>
+    <p>A complete, ready-to-use React implementation of all three (connect
+      button, wallet sign-in, and payment) is available in the
+      <code>frontend/</code> package of this repository.</p>
+
+    <h2 id="security">Security model</h2>
+    <table>
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Do you ever see a user's private key?</td><td>No</td></tr>
+        <tr><td>Can one call spend more than its listed price?</td><td>No</td></tr>
+        <tr><td>Is anything auto-approved or recurring?</td><td>No</td></tr>
+        <tr><td>Can a user reject a specific payment?</td><td>Yes, every time</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="networks">Testnet vs. mainnet</h2>
+    <p>
+      All endpoints default to Algorand testnet — free, play-money USDC, no
+      real funds at risk. Mainnet is opt-in on our side and will be announced
+      separately before any endpoint accepts real payment. Always confirm
+      which network your wallet is set to before approving a transaction.
+    </p>
+
+    <footer>Payment Audit API — x402 on Algorand.</footer>
+  </main>
+</div>
+</body>
+</html>
